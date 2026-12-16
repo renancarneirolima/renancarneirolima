@@ -20,4 +20,24 @@
 
 <br clear="both">
 
+<h3 align="center">Featured projects</h3>
+
+<p align="center">
+  <a href="https://github.com/renancarneirolima/grade-eng-comp"><strong>Grade Interativa UFC</strong></a><br>
+  Plan your semester across 13 degree programs at the Federal University of Ceará.
+</p>
+
+<p align="center">
+  <a href="https://github.com/renancarneirolima/dashboard-futebol"><strong>Placar</strong></a><br>
+  Explore football fixtures, scores and standings across four competitions.<br>
+  <a href="https://renancarneirolima.github.io/dashboard-futebol/">Live demo ↗</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/renancarneirolima/fichario-pokemon"><strong>PokéBinder Studio</strong></a><br>
+  Organize your Pokémon TCG collection in a digital binder.
+</p>
+
+---
+
 <p align="center"><a href="mailto:renancarneirolima3@gmail.com">email</a></p>
