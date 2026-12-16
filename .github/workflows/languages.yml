@@ -1,0 +1,88 @@
+name: My favorite languages
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/languages.yml']
+permissions:
+  contents: write
+concurrency: profile-languages
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Calculate average across public projects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess, hashlib, re
+          from collections import Counter
+          from pathlib import Path
+          from html import escape
+          
+          def api(path):
+              return json.loads(subprocess.check_output(["gh", "api", path]))
+          
+          owner, profile = os.environ["GITHUB_REPOSITORY"].split("/")
+          scores = Counter()
+          page = 1
+          count = 0
+          while True:
+              repos = api(f"users/{owner}/repos?type=owner&per_page=100&page={page}")
+              for repo in repos:
+                  if repo["private"] or repo["name"] == profile:
+                      continue
+                  languages = api(f"repos/{repo['full_name']}/languages")
+                  total = sum(languages.values())
+                  if total:
+                      count += 1
+                      for name, size in languages.items():
+                          scores[name] += size / total
+              if len(repos) < 100:
+                  break
+              page += 1
+          
+          colors = dict(JavaScript="f1e05a", CSS="9775d1", HTML="e34c26",
+                        Python="3572a5", Shell="89e051", TypeScript="3178c6")
+          height = 74 + 30 * ((len(scores)+1)//2)
+          bars, labels, summary = [], [], []
+          x = 10
+          for i, (name, score) in enumerate(sorted(scores.items(), key=lambda item: (-item[1], item[0]))):
+              share = score / count
+              color = colors.get(name, hashlib.sha256(name.encode()).hexdigest()[:6])
+              width = 340 * share
+              bars.append(f'<rect x="{x:.4f}" y="46" width="{width+.1:.4f}" height="10" fill="#{color}"/>')
+              x += width
+              label = f"{name} {share:.2%}"
+              summary.append(label)
+              fit = ' textLength="137" lengthAdjust="spacingAndGlyphs"' if len(label)>18 else ''
+              labels.append(f'<g transform="translate({17+i%2*183} {83+i//2*30})"><circle r="6" fill="#{color}"/><text x="14" y="5" font-size="15"{fit}>{escape(label)}</text></g>')
+          
+          svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="360" height="{height}" viewBox="0 0 360 {height}" font-family="Segoe UI,Arial,sans-serif">
+          <style>text{{fill:#475569}}@media(prefers-color-scheme:dark){{text{{fill:#c9d1d9}}}}</style>
+          <text x="10" y="26" font-size="21" font-weight="600" style="fill:#388bfd">My favorite languages</text>
+          <clipPath id="bar"><rect x="10" y="46" width="340" height="10" rx="5"/></clipPath>
+          <g clip-path="url(#bar)">{''.join(bars)}</g>
+          {''.join(labels)}
+          </svg>
+          """
+          Path("assets/languages.svg").write_text(svg)
+          readme = Path("README.md")
+          alt = "My favorite languages — " + (", ".join(summary) or "No public code")
+          print(count, alt)
+          readme.write_text(re.sub(r'alt="My favorite languages[^"]*"', lambda _: f'alt="{escape(alt)}"', readme.read_text()))
+          PY
+      - name: Publish changes
+        run: |
+          git add assets/languages.svg README.md
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Refresh language statistics"
+            git push
+          fi
