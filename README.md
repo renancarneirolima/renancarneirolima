@@ -10,7 +10,7 @@
   <img src="./assets/workspace.gif" width="100%" alt="Pixel art of a workspace with two cats and an aquarium">
 </p>
 
-<img align="right" width="48%" src="./assets/languages.svg" alt="My favorite languages — JavaScript 61.66%, Python 25.24%, CSS 7.18%, HTML 5.90%, Shell 0.02%">
+<img align="right" width="48%" src="./assets/languages.svg" alt="My favorite languages — JavaScript 61.83%, Python 25.24%, CSS 7.01%, HTML 5.90%, Shell 0.02%">
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-FFD343?style=for-the-badge&amp;logo=python&amp;logoColor=24496B" alt="Python"> <img src="https://img.shields.io/badge/Django-0C503C?style=for-the-badge&amp;logo=django&amp;logoColor=white" alt="Django"><br>
